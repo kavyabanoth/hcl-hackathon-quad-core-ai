@@ -136,5 +136,5 @@ def extract_metrics(financial_evidence):
 # Integration point:
 # Module 2 should import this function and pass its retrieved records:
 #
-# from metric_extractor import extract_metrics
+# from module3.media_extractor import extract_metrics
 # valid_records, rejected_records = extract_metrics(module2_output)

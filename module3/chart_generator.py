@@ -21,6 +21,11 @@ import matplotlib
 matplotlib.use("Agg")  # Non-interactive backend for headless/Streamlit environments
 import matplotlib.pyplot as plt
 
+try:
+    from .comparison import compare_companies, compare_from_evidence
+except ImportError:
+    from comparison import compare_companies, compare_from_evidence
+
 
 CHART_SPECS = {
     "revenue": {
@@ -262,7 +267,7 @@ def generate_charts(comparison_results, output_dir="outputs/charts"):
                     metric_key=metric_key,
                     entries=entries,
                     financial_year=fy,
-                    statement_type=statement_type,
+                    statement_type=stmt_type,
                     output_dir=output_dir,
                 )
                 if chart_meta is not None:
@@ -274,11 +279,52 @@ def generate_charts(comparison_results, output_dir="outputs/charts"):
     }
 
 
+def generate_charts_from_records(normalized_records, output_dir="outputs/charts"):
+    """
+    Pass normalized records to comparison.compare_companies() and generate charts.
+
+    Args:
+        normalized_records (list[dict]): Output from data_normalizer.normalize_records().
+        output_dir (str): Directory where PNG charts will be saved.
+
+    Returns:
+        dict: {"comparison_results": dict, "chart_output": dict}
+    """
+    comparison_results = compare_companies(normalized_records)
+    chart_output = generate_charts(comparison_results, output_dir=output_dir)
+    return {
+        "comparison_results": comparison_results,
+        "chart_output": chart_output,
+    }
+
+
+def generate_charts_from_evidence(financial_evidence, output_dir="outputs/charts"):
+    """
+    Run the full chain: media_extractor -> data_normalizer -> comparison -> chart_generator.
+
+    Args:
+        financial_evidence (list[dict]): Raw records from Module 2.
+        output_dir (str): Directory where PNG charts will be saved.
+
+    Returns:
+        dict: Full outputs from every stage in the pipeline.
+    """
+    stage_outputs = compare_from_evidence(financial_evidence)
+    chart_output = generate_charts(
+        stage_outputs["comparison_results"],
+        output_dir=output_dir,
+    )
+    return {
+        **stage_outputs,
+        "chart_output": chart_output,
+    }
+
+
 # Integration point:
-# from metric_extractor import extract_metrics
-# from data_normalizer import normalize_records
-# from comparison import compare_companies
-# from chart_generator import generate_charts
+# from module3.media_extractor import extract_metrics
+# from module3.data_normalizer import normalize_records
+# from module3.comparison import compare_companies
+# from module3.chart_generator import generate_charts, generate_charts_from_evidence
 #
 # valid_records, extract_rejected = extract_metrics(module2_output)
 # normalized_records, norm_rejected = normalize_records(valid_records)

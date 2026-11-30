@@ -19,6 +19,11 @@ Key Guarantees:
 
 import re
 
+try:
+    from .data_normalizer import normalize_from_extractor, normalize_records
+except ImportError:
+    from data_normalizer import normalize_from_extractor, normalize_records
+
 
 # Map common normalized metric names from Module 2 to canonical keys
 METRIC_ALIASES = {
@@ -438,10 +443,47 @@ def compare_companies(normalized_records):
     }
 
 
+def compare_from_normalizer(valid_records):
+    """
+    Pass validated records through data_normalizer.normalize_records() and compare companies.
+
+    Args:
+        valid_records (list[dict]): Validated records from media_extractor.extract_metrics().
+
+    Returns:
+        dict: Comparison output along with normalized and rejected records.
+    """
+    normalized_records, norm_rejected = normalize_records(valid_records)
+    comparison_results = compare_companies(normalized_records)
+    return {
+        "normalized_records": normalized_records,
+        "normalization_rejected": norm_rejected,
+        "comparison_results": comparison_results,
+    }
+
+
+def compare_from_evidence(financial_evidence):
+    """
+    Run media_extractor -> data_normalizer -> compare_companies end-to-end.
+
+    Args:
+        financial_evidence (list[dict]): Raw records from Module 2.
+
+    Returns:
+        dict: Intermediate outputs plus structured comparison_results.
+    """
+    norm_output = normalize_from_extractor(financial_evidence)
+    comparison_results = compare_companies(norm_output["normalized_records"])
+    return {
+        **norm_output,
+        "comparison_results": comparison_results,
+    }
+
+
 # Integration point:
-# from metric_extractor import extract_metrics
-# from data_normalizer import normalize_records
-# from comparison import compare_companies
+# from module3.media_extractor import extract_metrics
+# from module3.data_normalizer import normalize_records
+# from module3.comparison import compare_companies, compare_from_evidence
 #
 # valid_records, extract_rejected = extract_metrics(module2_output)
 # normalized_records, norm_rejected = normalize_records(valid_records)

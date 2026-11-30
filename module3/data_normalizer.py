@@ -15,6 +15,11 @@ Responsibilities:
 
 import re
 
+try:
+    from .media_extractor import extract_metrics
+except ImportError:
+    from media_extractor import extract_metrics
+
 
 # Explicit unit conversion maps: normalized lowercase key -> (standard_unit, multiplier)
 MONETARY_UNIT_MAP = {
@@ -235,9 +240,34 @@ def normalize_records(valid_records):
     return normalized_records, rejected_records
 
 
+def normalize_from_extractor(financial_evidence):
+    """
+    Run media_extractor.extract_metrics() and pass its valid records to normalize_records().
+
+    Args:
+        financial_evidence (list[dict]): Raw records from Module 2.
+
+    Returns:
+        dict: {
+            "valid_records": list[dict],
+            "normalized_records": list[dict],
+            "extract_rejected": list[dict],
+            "normalization_rejected": list[dict],
+        }
+    """
+    valid_records, extract_rejected = extract_metrics(financial_evidence)
+    normalized_records, norm_rejected = normalize_records(valid_records)
+    return {
+        "valid_records": valid_records,
+        "normalized_records": normalized_records,
+        "extract_rejected": extract_rejected,
+        "normalization_rejected": norm_rejected,
+    }
+
+
 # Integration point:
-# from metric_extractor import extract_metrics
-# from data_normalizer import normalize_records
+# from module3.media_extractor import extract_metrics
+# from module3.data_normalizer import normalize_records, normalize_from_extractor
 #
 # valid_records, extract_rejected = extract_metrics(module2_output)
 # normalized_records, norm_rejected = normalize_records(valid_records)
