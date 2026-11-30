@@ -27,13 +27,21 @@ REQUIRED_FIELDS = (
     "source",
 )
 
+try:
+    from .external_integration import adapt_part2_output, is_part2_chunk_item
+except ImportError:
+    from external_integration import adapt_part2_output, is_part2_chunk_item
+
 
 def extract_metrics(financial_evidence):
     """
     Validate and standardize records received from Module 2.
 
+    Supports both already-structured evidence dictionaries and raw Part 2
+    retrieval outputs (`[(score, chunk_dict), ...]` or `[chunk_dict, ...]`).
+
     Args:
-        financial_evidence (list[dict]): Records returned by Module 2.
+        financial_evidence (list[dict] | list[tuple]): Records or chunks returned by Module 2.
 
     Returns:
         tuple: (valid_records, rejected_records)
@@ -42,6 +50,9 @@ def extract_metrics(financial_evidence):
         raise TypeError(
             "Module 2 output must be a list of financial record dictionaries."
         )
+
+    if any(is_part2_chunk_item(item) for item in financial_evidence):
+        financial_evidence = adapt_part2_output(financial_evidence)
 
     valid_records = []
     rejected_records = []
