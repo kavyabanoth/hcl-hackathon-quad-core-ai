@@ -7,9 +7,9 @@ Answers questions only from the reports, with page citations.
 | Name | GitHub | Role |
 |------|--------|------|
 | Banoth Kavya | @kavyabanoth | Retrieval and answering (R2) |
-|  |  | Data and ingestion |
+|  | | Data and ingestion |
 |  |  | Chart and app (R1) |
-|  |  | Testing and docs |
+| Bhukya Anusha | @Anushabhukya  | Testing and docs |
 
 ## Problem
 _To be completed._
